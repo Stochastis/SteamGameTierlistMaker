@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Game Tier List</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='30' fill='%23ff7f7f'/><rect y='35' width='100' height='30' fill='%23ffdf7f'/><rect y='70' width='100' height='30' fill='%237fbfff'/></svg>">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="app-bar">
+    <h1 id="title" spellcheck="false" title="Click to rename"></h1>
+    <div class="bar-group">
+      <button type="button" id="btn-steam" class="primary">Import Steam library</button>
+      <button type="button" id="btn-add">Add game</button>
+    </div>
+    <div class="bar-group">
+      <button type="button" id="btn-png">Export PNG</button>
+      <button type="button" id="btn-json">Export JSON</button>
+      <label class="button" title="Load a tier list you exported as JSON">Import JSON<input type="file" id="file-json" accept=".json,application/json" hidden></label>
+    </div>
+    <div class="bar-group">
+      <button type="button" id="btn-reset" title="Move every game back to Unranked">Reset</button>
+      <button type="button" id="btn-clear" title="Delete every game and start over">Clear all</button>
+    </div>
+    <div class="bar-group view-opts">
+      <label title="Tile size">Size <input type="range" id="tile-size" min="92" max="230" step="2"></label>
+      <label class="check"><input type="checkbox" id="show-names"> Names</label>
+    </div>
+  </header>
+
+  <main>
+    <div id="tiers"></div>
+    <button type="button" id="btn-add-tier" class="add-tier">+ Add tier</button>
+
+    <section class="pool">
+      <div class="pool-head">
+        <h2>Unranked <span id="pool-count" class="muted"></span></h2>
+        <input type="search" id="pool-search" placeholder="Search…" autocomplete="off">
+        <select id="pool-playtime" title="Hide Steam games you've barely played">
+          <option value="0">Any playtime</option>
+          <option value="1">Played at all</option>
+          <option value="60">1 h or more</option>
+          <option value="300">5 h or more</option>
+          <option value="1200">20 h or more</option>
+          <option value="6000">100 h or more</option>
+        </select>
+        <select id="pool-sort" title="Sort order">
+          <option value="name">A–Z</option>
+          <option value="playtime">Most played</option>
+          <option value="added">Recently added</option>
+        </select>
+      </div>
+      <div id="pool-items" class="zone pool-items"></div>
+    </section>
+  </main>
+
+  <div id="trash" class="zone" aria-label="Drop here to remove">🗑<span>Remove</span></div>
+  <div id="toasts" aria-live="polite"></div>
+
+  <dialog id="steam-dialog">
+    <form id="steam-form" autocomplete="off">
+      <h2>Import your Steam library</h2>
+      <label for="steam-id">Steam ID or profile URL</label>
+      <input type="text" id="steam-id" required spellcheck="false" placeholder="76561198000000000 or steamcommunity.com/id/yourname">
+      <label class="check"><input type="checkbox" id="remember-id"> Remember my Steam ID on this computer</label>
+
+      <label for="steam-key">Steam Web API key</label>
+      <input type="text" id="steam-key" class="secret" required spellcheck="false" autocomplete="off"
+             data-lpignore="true" data-1p-ignore data-bwignore maxlength="64">
+      <p class="hint">
+        Get a key at <a href="https://steamcommunity.com/dev/apikey" target="_blank" rel="noopener noreferrer">steamcommunity.com/dev/apikey</a>
+        (for the domain, type anything, e.g. <code>localhost</code>).
+        The key is sent to Steam for this one import and isn't saved anywhere.
+      </p>
+      <p class="hint">Your Steam profile's <b>Game details</b> privacy setting must be <b>Public</b>.</p>
+      <p class="error" id="steam-error" hidden></p>
+      <div class="actions">
+        <button type="button" data-close>Cancel</button>
+        <button type="submit" class="primary" id="steam-submit">Import</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="game-dialog">
+    <form id="game-form" autocomplete="off">
+      <h2 id="game-dialog-title">Add a game</h2>
+      <label for="game-name">Name</label>
+      <input type="text" id="game-name" required maxlength="200">
+      <div class="image-pick">
+        <div id="game-preview" class="tile preview text"><span class="tile-text">No image</span></div>
+        <div class="image-pick-controls">
+          <label class="button">Choose image…<input type="file" id="game-file" accept="image/*" hidden></label>
+          <button type="button" id="game-clear-img">Remove image</button>
+          <label class="check"><input type="checkbox" id="game-contain"> Show whole image (don't crop)</label>
+          <p class="hint">You can also paste an image (Ctrl+V) or drop one on this window. With no image, the name is shown.</p>
+        </div>
+      </div>
+      <p class="error" id="game-error" hidden></p>
+      <div class="actions">
+        <button type="button" data-close>Cancel</button>
+        <button type="submit" id="game-save-another" value="another">Save &amp; add another</button>
+        <button type="submit" class="primary" value="save">Save</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
